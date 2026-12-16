@@ -17,11 +17,11 @@
       <menu-content :nav-data="menu" />
       <template #operations>
         <t-button variant="text" shape="square" @click="changeCollapsed">
-          <template #icon><t-icon name="view-list" /></template>
+          <template #icon>
+            <t-icon :name="collapsed ? 'menu-unfold' : 'menu-fold'" />
+          </template>
         </t-button>
-        <span v-show="!isCompact" :class="versionCls">
-          {{ !collapsed ? t('common.appName') : '' }} {{ pgk.version }}
-        </span>
+        <span v-show="!isCompact" :class="versionCls"> {{ !collapsed ? t('common.appName') : '' }} {{ version }} </span>
       </template>
     </t-menu>
     <div :class="`${prefix}-side-nav-placeholder${collapsed ? '-hidden' : ''}`"></div>
@@ -43,8 +43,9 @@ import { t } from '@/locales';
 import { getActive } from '@/router';
 import { useSettingStore } from '@/store';
 import type { MenuRoute, ModeType } from '@/types/interface';
+import { normalizePath } from '@/utils/route';
 
-import pgk from '../../../package.json';
+import { version } from '../../../package.json';
 import MenuContent from './MenuContent.vue';
 
 const { menu, showLogo, isFixed, layout, theme, isCompact } = defineProps({
@@ -93,7 +94,7 @@ const getExpanded = () => {
   const result = parts.map((_, index) => `/${parts.slice(0, index + 1).join('/')}`);
 
   const allRoutes = router.getRoutes();
-  const allRoutesExpanded = allRoutes.filter((item) => item.meta?.expanded).map((item) => item.path);
+  const allRoutesExpanded = allRoutes.filter((item) => item.meta?.expanded).map((item) => normalizePath(item.path));
 
   expanded.value = menuAutoCollapsed.value
     ? union(result, allRoutesExpanded)

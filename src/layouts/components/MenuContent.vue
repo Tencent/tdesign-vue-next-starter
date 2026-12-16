@@ -1,28 +1,26 @@
 <template>
-  <div>
-    <template v-for="item in list" :key="item.path">
-      <template v-if="!item.children || !item.children.length || item.meta?.single">
-        <t-menu-item v-if="getHref(item)" :name="item.path" :value="getPath(item)" @click="openHref(getHref(item)![0])">
-          <template #icon>
-            <component :is="menuIcon(item)" class="t-icon"></component>
-          </template>
-          {{ renderMenuTitle(item.title) }}
-        </t-menu-item>
-        <t-menu-item v-else :name="item.path" :value="getPath(item)" :to="item.path">
-          <template #icon>
-            <component :is="menuIcon(item)" class="t-icon"></component>
-          </template>
-          {{ renderMenuTitle(item.title) }}
-        </t-menu-item>
-      </template>
-      <t-submenu v-else :name="item.path" :value="item.path" :title="renderMenuTitle(item.title)">
+  <template v-for="item in list" :key="item.path">
+    <template v-if="!item.children || !item.children.length || item.meta?.single">
+      <t-menu-item v-if="getHref(item)" :name="item.path" :value="getPath(item)" @click="openHref(getHref(item)![0])">
         <template #icon>
           <component :is="menuIcon(item)" class="t-icon"></component>
         </template>
-        <menu-content v-if="item.children" :nav-data="item.children" />
-      </t-submenu>
+        {{ renderMenuTitle(item.title) }}
+      </t-menu-item>
+      <t-menu-item v-else :name="item.path" :value="getPath(item)" :to="item.path">
+        <template #icon>
+          <component :is="menuIcon(item)" class="t-icon"></component>
+        </template>
+        {{ renderMenuTitle(item.title) }}
+      </t-menu-item>
     </template>
-  </div>
+    <t-submenu v-else :name="item.path" :value="item.path" :title="renderMenuTitle(item.title)">
+      <template #icon>
+        <component :is="menuIcon(item)" class="t-icon"></component>
+      </template>
+      <menu-content v-if="item.children" :nav-data="item.children" />
+    </t-submenu>
+  </template>
 </template>
 <script setup lang="tsx">
 import type { PropType } from 'vue';
@@ -32,6 +30,7 @@ import type { LocalizedTitle } from '@/locales';
 import { useLocale } from '@/locales/useLocale';
 import { getActive } from '@/router';
 import type { MenuRoute } from '@/types/interface';
+import { normalizePath } from '@/utils/route';
 
 type ListItemType = MenuRoute;
 
@@ -71,7 +70,7 @@ function getMenuList(list: MenuRoute[], basePath?: string): MenuRoute[] {
   });
   return list
     .map((item) => {
-      const path = basePath && !item.path.includes(basePath) ? `${basePath}/${item.path}` : item.path;
+      const path = normalizePath(basePath && !item.path.includes(basePath) ? `${basePath}/${item.path}` : item.path);
 
       return {
         path,
@@ -94,17 +93,14 @@ const getHref = (item: MenuRoute) => {
 };
 
 const getPath = (item: ListItemType) => {
-  const activeLevel = active.value.split('/').length;
-  const pathLevel = item.path.split('/').length;
-  if (activeLevel > pathLevel && active.value.startsWith(item.path)) {
-    return active.value;
+  const current = active.value;
+  const itemPath = item.path;
+
+  if (current.startsWith(itemPath) && (current.length === itemPath.length || current.charAt(itemPath.length) === '/')) {
+    return current;
   }
 
-  if (active.value === item.path) {
-    return active.value;
-  }
-
-  return item.meta?.single ? item.redirect : item.path;
+  return item.meta?.single ? item.redirect : itemPath;
 };
 
 const openHref = (url: string) => {

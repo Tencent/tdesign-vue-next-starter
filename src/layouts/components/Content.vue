@@ -1,13 +1,13 @@
 <template>
-  <div v-if="!isRefreshing">
+  <div v-if="!isRefreshing" class="page-container">
     <router-view v-if="!isFramePage" v-slot="{ Component }">
-      <transition name="fade" mode="out-in">
+      <transition name="fade">
         <keep-alive :include="aliveViews">
-          <component :is="Component" />
+          <component :is="Component" v-if="!isFramePage" :key="route.path" />
         </keep-alive>
       </transition>
     </router-view>
-    <frame-page v-else />
+    <frame-page v-show="isFramePage" />
   </div>
 
   <t-loading v-else />
@@ -58,8 +58,18 @@ const isFramePage = computed(() => {
 });
 </script>
 <style lang="less" scoped>
+.page-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page-container > * {
+  min-width: 0;
+}
+
 .fade-leave-active,
 .fade-enter-active {
+  grid-area: 1 / 1;
   transition: opacity @anim-duration-slow @anim-time-fn-easing;
 }
 

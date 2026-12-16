@@ -115,7 +115,7 @@
             <t-form-item :label="t('pages.formBase.upload')" name="files">
               <t-upload
                 v-model="formData.files"
-                action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+                action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
                 :tips="t('pages.formBase.uploadTips')"
                 :size-limit="{ size: 60, unit: 'MB' }"
                 :format-response="formatResponse"
