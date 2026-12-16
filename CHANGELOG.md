@@ -5,6 +5,44 @@ toc: false
 docClass: timeline
 ---
 
+## 🌈 0.14.0 `2026-06-30` 
+### ❗️ Breaking Change
+- 修改最低要求Node版本为 `22.12.0` @timi137137  @liweijie0812 ([#951](https://github.com/Tencent/tdesign-vue-next-starter/pull/951))
+
+### 🚀 Features
+- 新增登录页语言切换组件并更新登录成功提示多语言 @RSS1102 ([#902](https://github.com/Tencent/tdesign-vue-next-starter/pull/902))
+- 修复侧边栏与设计稿不符的问题 @timi137137 @liweijie0812 ([#924](https://github.com/Tencent/tdesign-vue-next-starter/pull/924))
+
+### 🐞 Bug Fixes
+- 修复打开Vue Tools时，切换路由导致页面崩溃的问题 @SharerMax ([#888](https://github.com/Tencent/tdesign-vue-next-starter/pull/888))
+- 修复多级菜单下无法正确展开菜单的问题 @RSS1102 ([#755](https://github.com/Tencent/tdesign-vue-next-starter/pull/755))
+- 修复菜单对于 `meta.expand` 属性不响应的问题 @RSS1102 ([#890](https://github.com/Tencent/tdesign-vue-next-starter/pull/890))
+- 修复深色模式下页面背景显示问题 @runoob-coder ([#950](https://github.com/Tencent/tdesign-vue-next-starter/pull/950))
+- 修复路由无法匹配包含短横线的问题 @liweijie0812 ([#948](https://github.com/Tencent/tdesign-vue-next-starter/pull/948))
+- 修复列表树搜索后无法正确收起展开问题(#807) @dingqianwen ([#913](https://github.com/Tencent/tdesign-vue-next-starter/pull/913))
+
+### 📈 Performance
+- 优化Vite环境变量类型声明 @SharerMax ([#889](https://github.com/Tencent/tdesign-vue-next-starter/pull/889))
+- 优化路由相关类型声明 @SharerMax ([#891](https://github.com/Tencent/tdesign-vue-next-starter/pull/891))
+
+### 🚧 Others
+- 重构国际化加载逻辑为 JSON 格式 @RSS1102 ([#936](https://github.com/Tencent/tdesign-vue-next-starter/pull/936))
+- 重构请求节流/防抖逻辑以复用包装函数 @liweijie0812 ([#955](https://github.com/Tencent/tdesign-vue-next-starter/pull/955))
+- 优化组件库类型引入 @liweijie0812 ([#940](https://github.com/Tencent/tdesign-vue-next-starter/pull/940))
+- 升级组件库版本及依赖版本 @timi137137 @liweijie0812 ([#951](https://github.com/Tencent/tdesign-vue-next-starter/pull/951))
+
+## 🌈 0.13.1 `2025-06-17` 
+### 🚀 Features
+- `feat`: 使用 `defineOptions` 定义组件 @liweijie0812 ([#849](https://github.com/Tencent/tdesign-vue-next-starter/pull/849))
+### 🐞 Bug Fixes
+- `types`: 修复 @select-change 的事件类型 @calandnong ([#825](https://github.com/Tencent/tdesign-vue-next-starter/pull/825))
+- `Breadcrumb`: 修复面包屑的状态异常 @izoyo ([#840](https://github.com/Tencent/tdesign-vue-next-starter/pull/840))
+- `frame`: 修复内嵌网页时不能正常显示的问题 @timi137137 ([#851](https://github.com/Tencent/tdesign-vue-next-starter/pull/851))
+### 📈 Performance
+- `ESLint`: 迁移ESLint至v9 @timi137137 ([#826](https://github.com/Tencent/tdesign-vue-next-starter/pull/826))
+### 🚧 Others
+- `deps`: 升级组件库版本 @calandnong ([#825](https://github.com/Tencent/tdesign-vue-next-starter/pull/825))
+
 ## 🌈 0.12.0 `2025-01-06` 
 ### 🐞 Bug Fixes
 - `Vue`: 修复升级至 Vue 3.4 及 3.5 的生产模式下的问题 @uyarn ([#796](https://github.com/Tencent/tdesign-vue-next-starter/pull/796))
@@ -141,7 +179,7 @@ docClass: timeline
 - 升级相关依赖 `vite`需升级至`3.0`以上，支持图标后端配置等场景需求  by @timi137137 @uyarn (https://github.com/Tencent/tdesign-vue-next-starter/pull/394)
 
 ### 🐞 Bug Fixes
-- 修复自定义颜色切换明亮暗黑模式时无法沿用的缺陷 by @uyarn (https://github.com/Tencent/tdesign-vue-next-starter/pull/392)
+- 修复自定义颜色切换明亮深色模式时无法沿用的缺陷 by @uyarn (https://github.com/Tencent/tdesign-vue-next-starter/pull/392)
 
 `Tips: 此次发布 较 0.6.x 版本 删除了此前大量内置项目的色彩生成逻辑，权限控制相关逻辑也发生巨大变动 若打开预览无法访问请清除 localStorage 等缓存再尝试 跟进升级请慎重`
 
@@ -276,7 +314,7 @@ docClass: timeline
 - 模板中使用颜色变量全部改造为CSS Token by @kerwin612 ([#157](https://github.com/Tencent/tdesign-vue-next-starter/pull/157))
 
 ### 🐞 Bug Fixes
--  升级组件库至0.15.4，修复菜单字重及顶部菜单箭头翻转方向、暗黑模式的颜色问题 by @uyarn @leejim ([#159](https://github.com/Tencent/tdesign-vue-next-starter/pull/159))  [tdesign-vue-next#916](https://github.com/Tencent/tdesign-vue-next/pull/916)
+-  升级组件库至0.15.4，修复菜单字重及顶部菜单箭头翻转方向、深色模式的颜色问题 by @uyarn @leejim ([#159](https://github.com/Tencent/tdesign-vue-next-starter/pull/159))  [tdesign-vue-next#916](https://github.com/Tencent/tdesign-vue-next/pull/916)
 
 ## 🌈 0.3.2 `2022-05-27`
 ### 🚀  Features

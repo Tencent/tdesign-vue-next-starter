@@ -2,12 +2,13 @@ import { defineStore } from 'pinia';
 
 import { store } from '@/store';
 import type { TRouterInfo, TTabRouterType } from '@/types/interface';
+import { normalizePath } from '@/utils/route';
 
 const homeRoute: Array<TRouterInfo> = [
   {
     path: '/dashboard/base',
     routeIdx: 0,
-    title: '仪表盘',
+    title: { zh_CN: '仪表盘', en_US: 'Dashboard' },
     name: 'DashboardBase',
     isHome: true,
   },
@@ -38,19 +39,25 @@ export const useTabsRouterStore = defineStore('tabsRouter', {
     appendTabRouterList(newRoute: TRouterInfo) {
       // 不要将判断条件newRoute.meta.keepAlive !== false修改为newRoute.meta.keepAlive，starter默认开启保活，所以meta.keepAlive未定义时也需要进行保活，只有显式说明false才禁用保活。
       const needAlive = !ignoreCacheRoutes.includes(newRoute.name as string) && newRoute.meta?.keepAlive !== false;
-      if (!this.tabRouters.find((route: TRouterInfo) => route.path === newRoute.path)) {
-        // eslint-disable-next-line no-param-reassign
-        this.tabRouterList = this.tabRouterList.concat({ ...newRoute, isAlive: needAlive });
+      const normalizedPath = normalizePath(newRoute.path);
+      const existed = this.tabRouters.some((route: TRouterInfo) => {
+        return route.path === normalizedPath || normalizePath(route.path) === normalizedPath;
+      });
+
+      if (!existed) {
+        this.tabRouterList = this.tabRouterList.concat({ ...newRoute, path: normalizedPath, isAlive: needAlive });
       }
     },
     // 处理关闭当前
     subtractCurrentTabRouter(newRoute: TRouterInfo) {
       const { routeIdx } = newRoute;
+      if (routeIdx === undefined) return;
       this.tabRouterList = this.tabRouterList.slice(0, routeIdx).concat(this.tabRouterList.slice(routeIdx + 1));
     },
     // 处理关闭右侧
     subtractTabRouterBehind(newRoute: TRouterInfo) {
       const { routeIdx } = newRoute;
+      if (routeIdx === undefined) return;
       const homeIdx: number = this.tabRouters.findIndex((route: TRouterInfo) => route.isHome);
       let tabRouterList: Array<TRouterInfo> = this.tabRouterList.slice(0, routeIdx + 1);
       if (routeIdx < homeIdx) {
@@ -61,6 +68,7 @@ export const useTabsRouterStore = defineStore('tabsRouter', {
     // 处理关闭左侧
     subtractTabRouterAhead(newRoute: TRouterInfo) {
       const { routeIdx } = newRoute;
+      if (routeIdx === undefined) return;
       const homeIdx: number = this.tabRouters.findIndex((route: TRouterInfo) => route.isHome);
       let tabRouterList: Array<TRouterInfo> = this.tabRouterList.slice(routeIdx);
       if (routeIdx > homeIdx) {
@@ -71,6 +79,7 @@ export const useTabsRouterStore = defineStore('tabsRouter', {
     // 处理关闭其他
     subtractTabRouterOther(newRoute: TRouterInfo) {
       const { routeIdx } = newRoute;
+      if (routeIdx === undefined) return;
       const homeIdx: number = this.tabRouters.findIndex((route: TRouterInfo) => route.isHome);
       this.tabRouterList = routeIdx === homeIdx ? homeRoute : homeRoute.concat([this.tabRouterList?.[routeIdx]]);
     },

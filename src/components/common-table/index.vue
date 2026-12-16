@@ -1,6 +1,6 @@
 <template>
   <div class="list-common-table">
-    <t-form ref="form" :data="formData" :label-width="80" colon @reset="onReset" @submit="onSubmit">
+    <t-form :data="formData" :label-width="80" colon @reset="onReset" @submit="onSubmit">
       <t-row>
         <t-col :span="10">
           <t-row :gutter="[24, 24]">
@@ -114,7 +114,7 @@
       </t-table>
       <t-dialog
         v-model:visible="confirmVisible"
-        header="确认删除当前所选合同？"
+        :header="t('pages.listBase.deleteConfirm')"
         :body="confirmBody"
         :on-cancel="onCancel"
         @confirm="onConfirmDelete"
@@ -123,11 +123,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import { MessagePlugin, PageInfo, PrimaryTableCol, TableRowData } from 'tdesign-vue-next';
+import type { PageInfo, PrimaryTableCol, TableRowData } from 'tdesign-vue-next';
+import { MessagePlugin } from 'tdesign-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { getList } from '@/api/list';
+import type { ListModel } from '@/api/model/listModel';
 import Trend from '@/components/trend/index.vue';
 import { prefix } from '@/config/global';
 import { CONTRACT_PAYMENT_TYPES, CONTRACT_STATUS, CONTRACT_TYPES } from '@/constants';
@@ -218,7 +220,7 @@ const pagination = ref({
 });
 const confirmVisible = ref(false);
 
-const data = ref([]);
+const data = ref<ListModel[]>([]);
 
 const dataLoading = ref(false);
 const fetchData = async () => {
@@ -241,7 +243,7 @@ const deleteIdx = ref(-1);
 const confirmBody = computed(() => {
   if (deleteIdx.value > -1) {
     const { name } = data.value[deleteIdx.value];
-    return `删除后，${name}的所有合同信息将被清空，且无法恢复`;
+    return t('pages.listBase.deleteTip', { name });
   }
   return '';
 });
@@ -255,7 +257,7 @@ const onConfirmDelete = () => {
   data.value.splice(deleteIdx.value, 1);
   pagination.value.total = data.value.length;
   confirmVisible.value = false;
-  MessagePlugin.success('删除成功');
+  MessagePlugin.success(t('components.deleteSuccess'));
   resetIdx();
 };
 
@@ -297,7 +299,6 @@ const headerAffixedTop = computed(
     }) as any, // TO BE FIXED
 );
 </script>
-
 <style lang="less" scoped>
 .list-common-table {
   background-color: var(--td-bg-color-container);

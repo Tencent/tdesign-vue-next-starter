@@ -9,7 +9,7 @@
     @close-btn-click="handleCloseDrawer"
   >
     <div class="setting-container">
-      <t-form ref="form" :data="formData" label-align="left">
+      <t-form :data="formData" label-align="left">
         <div class="setting-group-title">{{ t('layout.setting.theme.mode') }}</div>
         <t-radio-group v-model="formData.mode">
           <div v-for="(item, index) in MODE_OPTIONS" :key="index" class="setting-layout-drawer">
@@ -124,16 +124,16 @@ const settingStore = useSettingStore();
 
 const LAYOUT_OPTION = ['side', 'top', 'mix'];
 
-const MODE_OPTIONS = [
+const MODE_OPTIONS = computed(() => [
   { type: 'light', text: t('layout.setting.theme.options.light') },
   { type: 'dark', text: t('layout.setting.theme.options.dark') },
   { type: 'auto', text: t('layout.setting.theme.options.auto') },
-];
+]);
 
 const initStyleConfig = () => {
   const styleConfig = STYLE_CONFIG;
   for (const key in styleConfig) {
-    if (Object.prototype.hasOwnProperty.call(styleConfig, key)) {
+    if (Object.hasOwn(styleConfig, key)) {
       (styleConfig[key as keyof typeof STYLE_CONFIG] as any) = settingStore[key as keyof typeof STYLE_CONFIG];
     }
   }
@@ -142,7 +142,7 @@ const initStyleConfig = () => {
 };
 
 const dynamicColor = computed(() => {
-  const isDynamic = DEFAULT_COLOR_OPTIONS.indexOf(formData.value.brandTheme) === -1;
+  const isDynamic = DEFAULT_COLOR_OPTIONS.includes(formData.value.brandTheme);
   return isDynamic ? formData.value.brandTheme : '';
 });
 const formData = ref({ ...initStyleConfig() });
@@ -164,7 +164,7 @@ const changeColor = (hex: string) => {
 };
 
 onMounted(() => {
-  document.querySelector('.dynamic-color-btn').addEventListener('click', () => {
+  document.querySelector('.dynamic-color-btn')?.addEventListener('click', () => {
     isColoPickerDisplay.value = true;
   });
 });
@@ -181,11 +181,11 @@ const handleCopy = () => {
   copy()
     .then(() => {
       MessagePlugin.closeAll();
-      MessagePlugin.success('复制成功');
+      MessagePlugin.success(t('components.copySuccess'));
     })
     .catch(() => {
       MessagePlugin.closeAll();
-      MessagePlugin.error('复制失败');
+      MessagePlugin.error(t('components.copyFail'));
     });
 };
 const getModeIcon = (mode: string) => {

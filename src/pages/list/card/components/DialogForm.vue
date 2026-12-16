@@ -2,7 +2,7 @@
   <t-dialog v-model:visible="formVisible" :header="t('pages.listCard.create')" :width="680" :footer="false">
     <template #body>
       <!-- 表单内容 -->
-      <t-form ref="form" :data="formData" :rules="rules" :label-width="100" @submit="onSubmit">
+      <t-form :data="formData" :rules="rules" :label-width="100" @submit="onSubmit">
         <t-form-item :label="t('pages.listCard.productName')" name="name">
           <t-input v-model="formData.name" :style="{ width: '480px' }" />
         </t-form-item>
@@ -26,18 +26,18 @@
           <t-textarea v-model="textareaValue" :style="{ width: '480px' }" name="description" />
         </t-form-item>
         <t-form-item style="float: right">
-          <t-button variant="outline" @click="onClickCloseBtn">取消</t-button>
-          <t-button theme="primary" type="submit">确定</t-button>
+          <t-button variant="outline" @click="onClickCloseBtn">{{ t('pages.listCard.dialogForm.cancel') }}</t-button>
+          <t-button theme="primary" type="submit">{{ t('pages.listCard.dialogForm.confirm') }}</t-button>
         </t-form-item>
       </t-form>
     </template>
   </t-dialog>
 </template>
-
 <script setup lang="ts">
-import { FormRules, MessagePlugin, SubmitContext } from 'tdesign-vue-next';
+import type { FormRules, SubmitContext } from 'tdesign-vue-next';
+import { MessagePlugin } from 'tdesign-vue-next';
 import type { PropType } from 'vue';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { t } from '@/locales';
 
@@ -50,6 +50,19 @@ export interface FormData {
   amount: number;
 }
 
+const { visible, data } = defineProps({
+  visible: {
+    type: Boolean,
+    default: false,
+  },
+  data: {
+    type: Object as PropType<FormData>,
+    default: undefined,
+  },
+});
+
+const emit = defineEmits(['update:visible']);
+
 const INITIAL_DATA: FormData = {
   name: '',
   status: '',
@@ -59,26 +72,19 @@ const INITIAL_DATA: FormData = {
   amount: 0,
 };
 
-const SELECT_OPTIONS = [
-  { label: '网关', value: '1' },
-  { label: '人工智能', value: '2' },
-  { label: 'CVM', value: '3' },
-];
+const SELECT_OPTIONS = computed(() => [
+  { label: t('pages.listCard.dialogForm.typeGateway'), value: '1' },
+  { label: t('pages.listCard.dialogForm.typeAI'), value: '2' },
+  { label: t('pages.listCard.dialogForm.typeCVM'), value: '3' },
+]);
 
-const { visible, data } = defineProps({
-  visible: {
-    type: Boolean,
-    default: false,
-  },
-  data: Object as PropType<FormData>,
-});
 const formVisible = ref(false);
 const formData = ref({ ...INITIAL_DATA });
 const textareaValue = ref('');
 
 const onSubmit = ({ validateResult, firstError }: SubmitContext) => {
   if (!firstError) {
-    MessagePlugin.success('提交成功');
+    MessagePlugin.success(t('components.submitSuccess'));
     formVisible.value = false;
   } else {
     console.log('Errors: ', validateResult);
@@ -91,7 +97,6 @@ const onClickCloseBtn = () => {
   formData.value = { ...INITIAL_DATA };
 };
 
-const emit = defineEmits(['update:visible']);
 watch(
   () => formVisible.value,
   (val) => {
@@ -109,11 +114,13 @@ watch(
 watch(
   () => data,
   (val) => {
-    formData.value = val;
+    if (val) {
+      formData.value = { ...val };
+    }
   },
 );
 
-const rules: FormRules<FormData> = {
-  name: [{ required: true, message: '请输入产品名称', type: 'error' }],
-};
+const rules = computed<FormRules<FormData>>(() => ({
+  name: [{ required: true, message: t('pages.listCard.dialogForm.validation.productName'), type: 'error' }],
+}));
 </script>

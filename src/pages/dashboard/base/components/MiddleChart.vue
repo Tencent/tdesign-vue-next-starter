@@ -41,7 +41,6 @@
     </t-col>
   </t-row>
 </template>
-
 <script setup lang="ts">
 import { useWindowSize } from '@vueuse/core';
 import { LineChart, PieChart } from 'echarts/charts';
@@ -83,7 +82,7 @@ let monitorContainer: HTMLElement;
 let monitorChart: echarts.ECharts;
 const renderMonitorChart = () => {
   if (!monitorContainer) {
-    monitorContainer = document.getElementById('monitorContainer');
+    monitorContainer = document.getElementById('monitorContainer')!;
   }
   monitorChart = echarts.init(monitorContainer);
   monitorChart.setOption(getLineChartDataSet({ ...chartColors.value }));
@@ -94,7 +93,7 @@ let countContainer: HTMLElement;
 let countChart: echarts.ECharts;
 const renderCountChart = () => {
   if (!countContainer) {
-    countContainer = document.getElementById('countContainer');
+    countContainer = document.getElementById('countContainer')!;
   }
   countChart = echarts.init(countContainer);
   countChart.setOption(getPieChartDataSet(chartColors.value));
@@ -202,7 +201,6 @@ const onCurrencyChange = (checkedValues: string[]) => {
   monitorChart.setOption(getLineChartDataSet({ dateTime: checkedValues, ...chartColors.value }));
 };
 </script>
-
 <style lang="less" scoped>
 .dashboard-chart-card {
   padding: var(--td-comp-paddingTB-xxl) var(--td-comp-paddingLR-xxl);

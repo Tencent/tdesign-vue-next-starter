@@ -77,36 +77,35 @@
 
     <t-dialog
       v-model:visible="confirmVisible"
-      header="确认删除当前所选合同？"
+      :header="t('pages.listBase.deleteConfirm')"
       :body="confirmBody"
       :on-cancel="onCancel"
       @confirm="onConfirmDelete"
     />
   </div>
 </template>
-
-<script lang="ts">
-export default {
-  name: 'ListBase',
-};
-</script>
-
 <script setup lang="ts">
 import { SearchIcon } from 'tdesign-icons-vue-next';
-import { MessagePlugin, PrimaryTableCol, TableRowData } from 'tdesign-vue-next';
+import type { PrimaryTableCol, TableRowData } from 'tdesign-vue-next';
+import { MessagePlugin } from 'tdesign-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { getList } from '@/api/list';
+import type { ListModel } from '@/api/model/listModel';
 import Trend from '@/components/trend/index.vue';
 import { prefix } from '@/config/global';
 import { CONTRACT_PAYMENT_TYPES, CONTRACT_STATUS, CONTRACT_TYPES } from '@/constants';
 import { t } from '@/locales';
 import { useSettingStore } from '@/store';
 
+defineOptions({
+  name: 'ListBase',
+});
+
 const store = useSettingStore();
 
-const COLUMNS: PrimaryTableCol<TableRowData>[] = [
+const COLUMNS = computed<PrimaryTableCol<TableRowData>[]>(() => [
   { colKey: 'row-select', type: 'multiple', width: 64, fixed: 'left' },
   {
     title: t('pages.listBase.contractName'),
@@ -147,9 +146,9 @@ const COLUMNS: PrimaryTableCol<TableRowData>[] = [
     width: 160,
     colKey: 'op',
   },
-];
+]);
 
-const data = ref([]);
+const data = ref<ListModel[]>([]);
 const pagination = ref({
   defaultPageSize: 20,
   total: 100,
@@ -179,7 +178,7 @@ const deleteIdx = ref(-1);
 const confirmBody = computed(() => {
   if (deleteIdx.value > -1) {
     const { name } = data.value[deleteIdx.value];
-    return `删除后，${name}的所有合同信息将被清空，且无法恢复`;
+    return t('pages.listBase.deleteTip', { name });
   }
   return '';
 });
@@ -190,7 +189,7 @@ onMounted(() => {
 
 const confirmVisible = ref(false);
 
-const selectedRowKeys = ref([1, 2]);
+const selectedRowKeys = ref<(string | number)[]>([1, 2]);
 
 const router = useRouter();
 
@@ -207,7 +206,7 @@ const onConfirmDelete = () => {
     selectedRowKeys.value.splice(selectedIdx, 1);
   }
   confirmVisible.value = false;
-  MessagePlugin.success('删除成功');
+  MessagePlugin.success(t('components.deleteSuccess'));
   resetIdx();
 };
 
@@ -217,7 +216,7 @@ const onCancel = () => {
 
 const rowKey = 'index';
 
-const rehandleSelectChange = (val: number[]) => {
+const rehandleSelectChange = (val: (string | number)[]) => {
   selectedRowKeys.value = val;
 };
 const rehandlePageChange = (curr: unknown, pageInfo: unknown) => {
@@ -245,7 +244,6 @@ const headerAffixedTop = computed(
     }) as any,
 );
 </script>
-
 <style lang="less" scoped>
 .payment-col {
   display: flex;

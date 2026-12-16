@@ -21,7 +21,6 @@
     </template>
   </div>
 </template>
-
 <script setup lang="ts">
 import '@/style/layout.less';
 
@@ -31,6 +30,7 @@ import { useRoute } from 'vue-router';
 
 import { prefix } from '@/config/global';
 import { useSettingStore, useTabsRouterStore } from '@/store';
+import { normalizePath } from '@/utils/route';
 
 import LayoutContent from './components/LayoutContent.vue';
 import LayoutHeader from './components/LayoutHeader.vue';
@@ -54,7 +54,8 @@ const appendNewRoute = () => {
     meta: { title },
     name,
   } = route;
-  tabsRouterStore.appendTabRouterList({ path, query, title: title as string, name, isAlive: true, meta: route.meta });
+  const titleObj = typeof title === 'string' ? { zh_CN: title, en_US: title } : title;
+  tabsRouterStore.appendTabRouterList({ path, query, title: titleObj, name, isAlive: true, meta: route.meta });
 };
 
 onMounted(() => {
@@ -62,12 +63,11 @@ onMounted(() => {
 });
 
 watch(
-  () => route.path,
+  () => normalizePath(route.path),
   () => {
     appendNewRoute();
-    document.querySelector(`.${prefix}-layout`).scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector(`.${prefix}-layout`)?.scrollTo({ top: 0, behavior: 'smooth' });
   },
 );
 </script>
-
 <style lang="less" scoped></style>

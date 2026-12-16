@@ -1,3 +1,4 @@
+import { usePreferredDark } from '@vueuse/core';
 import keys from 'lodash/keys';
 import { defineStore } from 'pinia';
 import { Color } from 'tvision-color';
@@ -5,8 +6,10 @@ import { Color } from 'tvision-color';
 import { DARK_CHART_COLORS, LIGHT_CHART_COLORS } from '@/config/color';
 import STYLE_CONFIG from '@/config/style';
 import { store } from '@/store';
-import { ModeType } from '@/types/interface';
+import type { ModeType } from '@/types/interface';
 import { generateColorMap, insertThemeStylesheet } from '@/utils/color';
+
+const systemDark = usePreferredDark();
 
 const state: Record<string, any> = {
   ...STYLE_CONFIG,
@@ -26,11 +29,7 @@ export const useSettingStore = defineStore('setting', {
     showHeaderLogo: (state) => state.layout !== 'side',
     displayMode: (state): ModeType => {
       if (state.mode === 'auto') {
-        const media = window.matchMedia('(prefers-color-scheme:dark)');
-        if (media.matches) {
-          return 'dark';
-        }
-        return 'light';
+        return systemDark.value ? 'dark' : 'light';
       }
       return state.mode as ModeType;
     },
@@ -57,12 +56,7 @@ export const useSettingStore = defineStore('setting', {
       document.documentElement.setAttribute('side-mode', isDarkMode ? 'dark' : '');
     },
     getMediaColor() {
-      const media = window.matchMedia('(prefers-color-scheme:dark)');
-
-      if (media.matches) {
-        return 'dark';
-      }
-      return 'light';
+      return systemDark.value ? 'dark' : 'light';
     },
     changeBrandTheme(brandTheme: string) {
       if (document.querySelector('td-theme-generator')) return; // 项目中若使用了主题插件 则不让主题色在页面配置中使用
@@ -103,7 +97,7 @@ export const useSettingStore = defineStore('setting', {
     },
   },
   persist: {
-    paths: [...keys(STYLE_CONFIG), 'colorList', 'chartColors'],
+    pick: [...keys(STYLE_CONFIG), 'colorList', 'chartColors'],
   },
 });
 
