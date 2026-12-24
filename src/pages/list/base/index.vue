@@ -29,7 +29,7 @@
         :selected-row-keys="selectedRowKeys"
         :loading="dataLoading"
         :header-affixed-top="headerAffixedTop"
-        @page-change="rehandlePageChange"
+        @page-change="onPageChange"
         @change="rehandleChange"
         @select-change="(value: (string | number)[]) => rehandleSelectChange(value)"
       >
@@ -66,20 +66,20 @@
           </div>
         </template>
 
-        <template #op="slotProps">
+        <template #op="{ row }">
           <t-space>
             <t-link theme="primary" @click="handleClickDetail()"> {{ t('pages.listBase.detail') }}</t-link>
-            <t-link theme="danger" @click="handleClickDelete(slotProps)"> {{ t('pages.listBase.delete') }}</t-link>
+            <t-link theme="danger" @click="handleClickDelete(row[rowKey])"> {{ t('pages.listBase.delete') }}</t-link>
           </t-space>
         </template>
       </t-table>
     </t-card>
 
     <t-dialog
-      v-model:visible="confirmVisible"
+      :visible="confirmVisible"
       :header="t('pages.listBase.deleteConfirm')"
       :body="confirmBody"
-      :on-cancel="onCancel"
+      @close="onCancel"
       @confirm="onConfirmDelete"
     />
   </div>
@@ -87,15 +87,13 @@
 <script setup lang="ts">
 import { SearchIcon } from 'tdesign-icons-vue-next';
 import type { PrimaryTableCol, TableRowData } from 'tdesign-vue-next';
-import { MessagePlugin } from 'tdesign-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { getList } from '@/api/list';
-import type { ListModel } from '@/api/model/listModel';
 import Trend from '@/components/trend/index.vue';
 import { prefix } from '@/config/global';
 import { CONTRACT_PAYMENT_TYPES, CONTRACT_STATUS, CONTRACT_TYPES } from '@/constants';
+import { useContractList } from '@/hooks/useContractList';
 import { t } from '@/locales';
 import { useSettingStore } from '@/store';
 
@@ -148,79 +146,27 @@ const COLUMNS = computed<PrimaryTableCol<TableRowData>[]>(() => [
   },
 ]);
 
-const data = ref<ListModel[]>([]);
-const pagination = ref({
-  defaultPageSize: 20,
-  total: 100,
-  defaultCurrent: 1,
-});
-
 const searchValue = ref('');
-
-const dataLoading = ref(false);
-const fetchData = async () => {
-  dataLoading.value = true;
-  try {
-    const { list } = await getList();
-    data.value = list;
-    pagination.value = {
-      ...pagination.value,
-      total: list.length,
-    };
-  } catch (e) {
-    console.log(e);
-  } finally {
-    dataLoading.value = false;
-  }
-};
-
-const deleteIdx = ref(-1);
-const confirmBody = computed(() => {
-  if (deleteIdx.value > -1) {
-    const { name } = data.value[deleteIdx.value];
-    return t('pages.listBase.deleteTip', { name });
-  }
-  return '';
-});
-
-onMounted(() => {
-  fetchData();
-});
-
-const confirmVisible = ref(false);
-
 const selectedRowKeys = ref<(string | number)[]>([1, 2]);
-
 const router = useRouter();
 
-const resetIdx = () => {
-  deleteIdx.value = -1;
-};
-
-const onConfirmDelete = () => {
-  // 真实业务请发起请求
-  data.value.splice(deleteIdx.value, 1);
-  pagination.value.total = data.value.length;
-  const selectedIdx = selectedRowKeys.value.indexOf(deleteIdx.value);
-  if (selectedIdx > -1) {
-    selectedRowKeys.value.splice(selectedIdx, 1);
-  }
-  confirmVisible.value = false;
-  MessagePlugin.success(t('components.deleteSuccess'));
-  resetIdx();
-};
-
-const onCancel = () => {
-  resetIdx();
-};
-
-const rowKey = 'index';
+const {
+  rowKey,
+  data,
+  dataLoading,
+  pagination,
+  onPageChange,
+  handleClickDelete,
+  confirmVisible,
+  confirmBody,
+  onCancel,
+  onConfirmDelete,
+} = useContractList((key) => {
+  selectedRowKeys.value = selectedRowKeys.value.filter((value) => value !== key);
+});
 
 const rehandleSelectChange = (val: (string | number)[]) => {
   selectedRowKeys.value = val;
-};
-const rehandlePageChange = (curr: unknown, pageInfo: unknown) => {
-  console.log('分页变化', curr, pageInfo);
 };
 const rehandleChange = (changeParams: unknown, triggerAndData: unknown) => {
   console.log('统一Change', changeParams, triggerAndData);
@@ -230,10 +176,6 @@ const handleClickDetail = () => {
 };
 const handleSetupContract = () => {
   router.push('/form/base');
-};
-const handleClickDelete = (row: { rowIndex: any }) => {
-  deleteIdx.value = row.rowIndex;
-  confirmVisible.value = true;
 };
 
 const headerAffixedTop = computed(
