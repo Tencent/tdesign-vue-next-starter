@@ -70,7 +70,7 @@
         :pagination="pagination"
         :loading="dataLoading"
         :header-affixed-top="headerAffixedTop"
-        @page-change="rehandlePageChange"
+        @page-change="onPageChange"
         @change="rehandleChange"
       >
         <template #status="{ row }">
@@ -105,34 +105,32 @@
             {{ t('pages.listBase.receive') }}<trend class="dashboard-item-trend" type="down" />
           </div>
         </template>
-        <template #op="slotProps">
+        <template #op="{ row }">
           <t-space>
             <t-link theme="primary" @click="handleClickDetail()"> {{ t('pages.listBase.detail') }}</t-link>
-            <t-link theme="danger" @click="handleClickDelete(slotProps)"> {{ t('pages.listBase.delete') }}</t-link>
+            <t-link theme="danger" @click="handleClickDelete(row[rowKey])"> {{ t('pages.listBase.delete') }}</t-link>
           </t-space>
         </template>
       </t-table>
       <t-dialog
-        v-model:visible="confirmVisible"
+        :visible="confirmVisible"
         :header="t('pages.listBase.deleteConfirm')"
         :body="confirmBody"
-        :on-cancel="onCancel"
+        @close="onCancel"
         @confirm="onConfirmDelete"
       />
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import type { PageInfo, PrimaryTableCol, TableRowData } from 'tdesign-vue-next';
-import { MessagePlugin } from 'tdesign-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import type { PrimaryTableCol } from 'tdesign-vue-next';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { getList } from '@/api/list';
-import type { ListModel } from '@/api/model/listModel';
 import Trend from '@/components/trend/index.vue';
 import { prefix } from '@/config/global';
 import { CONTRACT_PAYMENT_TYPES, CONTRACT_STATUS, CONTRACT_TYPES } from '@/constants';
+import { useContractList } from '@/hooks/useContractList';
 import { t } from '@/locales';
 import { useSettingStore } from '@/store';
 
@@ -209,70 +207,22 @@ const searchForm = {
 };
 
 const formData = ref<FormData>({ ...searchForm });
-const rowKey = 'index';
 const verticalAlign = 'top' as const;
 const hover = true;
 
-const pagination = ref({
-  defaultPageSize: 20,
-  total: 100,
-  defaultCurrent: 1,
-});
-const confirmVisible = ref(false);
+const {
+  rowKey,
+  data,
+  dataLoading,
+  pagination,
+  onPageChange,
+  handleClickDelete,
+  confirmVisible,
+  confirmBody,
+  onCancel,
+  onConfirmDelete,
+} = useContractList();
 
-const data = ref<ListModel[]>([]);
-
-const dataLoading = ref(false);
-const fetchData = async () => {
-  dataLoading.value = true;
-  try {
-    const { list } = await getList();
-    data.value = list;
-    pagination.value = {
-      ...pagination.value,
-      total: list.length,
-    };
-  } catch (e) {
-    console.log(e);
-  } finally {
-    dataLoading.value = false;
-  }
-};
-
-const deleteIdx = ref(-1);
-const confirmBody = computed(() => {
-  if (deleteIdx.value > -1) {
-    const { name } = data.value[deleteIdx.value];
-    return t('pages.listBase.deleteTip', { name });
-  }
-  return '';
-});
-
-const resetIdx = () => {
-  deleteIdx.value = -1;
-};
-
-const onConfirmDelete = () => {
-  // 真实业务请发起请求
-  data.value.splice(deleteIdx.value, 1);
-  pagination.value.total = data.value.length;
-  confirmVisible.value = false;
-  MessagePlugin.success(t('components.deleteSuccess'));
-  resetIdx();
-};
-
-const onCancel = () => {
-  resetIdx();
-};
-
-onMounted(() => {
-  fetchData();
-});
-
-const handleClickDelete = (slot: { row: { rowIndex: number } }) => {
-  deleteIdx.value = slot.row.rowIndex;
-  confirmVisible.value = true;
-};
 const onReset = (val: unknown) => {
   console.log(val);
 };
@@ -283,9 +233,6 @@ const handleClickDetail = () => {
 const onSubmit = (val: unknown) => {
   console.log(val);
   console.log(formData.value);
-};
-const rehandlePageChange = (pageInfo: PageInfo, newDataSource: TableRowData[]) => {
-  console.log('分页变化', pageInfo, newDataSource);
 };
 const rehandleChange = (changeParams: unknown, triggerAndData: unknown) => {
   console.log('统一Change', changeParams, triggerAndData);
