@@ -71,7 +71,7 @@
         :loading="dataLoading"
         :header-affixed-top="headerAffixedTop"
         @page-change="onPageChange"
-        @change="rehandleChange"
+        @change="onChange"
       >
         <template #status="{ row }">
           <t-tag v-if="row.status === CONTRACT_STATUS.FAIL" theme="danger" variant="light">
@@ -108,7 +108,7 @@
         <template #op="{ row }">
           <t-space>
             <t-link theme="primary" @click="handleClickDetail()"> {{ t('pages.listBase.detail') }}</t-link>
-            <t-link theme="danger" @click="handleClickDelete(row[rowKey])"> {{ t('pages.listBase.delete') }}</t-link>
+            <t-link theme="danger" @click="handleClickDelete(row.index)"> {{ t('pages.listBase.delete') }}</t-link>
           </t-space>
         </template>
       </t-table>
@@ -130,8 +130,8 @@ import { useRouter } from 'vue-router';
 import Trend from '@/components/trend/index.vue';
 import { prefix } from '@/config/global';
 import { CONTRACT_PAYMENT_TYPES, CONTRACT_STATUS, CONTRACT_TYPES } from '@/constants';
-import { useContractList } from '@/hooks/useContractList';
 import { t } from '@/locales';
+import { useContractList } from '@/pages/list/useContractList';
 import { useSettingStore } from '@/store';
 
 interface FormData {
@@ -234,7 +234,7 @@ const onSubmit = (val: unknown) => {
   console.log(val);
   console.log(formData.value);
 };
-const rehandleChange = (changeParams: unknown, triggerAndData: unknown) => {
+const onChange = (changeParams: unknown, triggerAndData: unknown) => {
   console.log('统一Change', changeParams, triggerAndData);
 };
 

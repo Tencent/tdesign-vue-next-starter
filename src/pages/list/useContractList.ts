@@ -38,7 +38,7 @@ export function useContractList(onDeleted?: (key: ListModel['index']) => void) {
   // rowIndex 是当前页的下标，确认和删除都按行键定位。
   const deleteKey = ref<ListModel['index']>();
   const deleteIndex = computed(() =>
-    deleteKey.value === undefined ? -1 : data.value.findIndex((row) => row[rowKey] === deleteKey.value),
+    deleteKey.value === undefined ? -1 : data.value.findIndex((row) => row.index === deleteKey.value),
   );
   const confirmVisible = computed(() => deleteIndex.value !== -1);
   const confirmBody = computed(() => {
@@ -62,7 +62,7 @@ export function useContractList(onDeleted?: (key: ListModel['index']) => void) {
     deleteKey.value = undefined;
     const lastPage = Math.max(1, Math.ceil(data.value.length / pageSize.value));
     current.value = Math.min(current.value, lastPage);
-    onDeleted?.(removed[rowKey]);
+    onDeleted?.(removed.index);
     MessagePlugin.success(t('components.deleteSuccess'));
   };
 
