@@ -18,6 +18,11 @@
     "copyFail": "Copy failed",
     "submitSuccess": "Submitted successfully",
     "commonTable": {
+      "configureColumns": "Configure columns",
+      "hiddenColumns": "Hidden",
+      "visibleColumns": "Visible",
+      "columnHint": "Drag fields on the right to reorder them. Name and Operation stay fixed.",
+      "restoreColumns": "Restore defaults",
       "contractName": "Name",
       "contractStatus": "Status",
       "contractNum": "Number",
