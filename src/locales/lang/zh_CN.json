@@ -18,6 +18,11 @@
     "copyFail": "复制失败",
     "submitSuccess": "提交成功",
     "commonTable": {
+      "configureColumns": "列配置",
+      "hiddenColumns": "隐藏",
+      "visibleColumns": "显示",
+      "columnHint": "拖动右侧字段调整列顺序，合同名称和操作列始终保留。",
+      "restoreColumns": "恢复默认",
       "contractName": "合同名称",
       "contractNamePlaceholder": "请输入合同名称",
       "contractStatus": "合同状态",

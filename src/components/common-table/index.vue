@@ -61,9 +61,34 @@
     </t-form>
 
     <div class="table-container">
+      <div class="column-actions">
+        <t-button theme="default" variant="outline" @click="openColumnDialog">
+          {{ t('components.commonTable.configureColumns') }}
+        </t-button>
+      </div>
+      <t-dialog
+        v-model:visible="columnDialogVisible"
+        :header="t('components.commonTable.configureColumns')"
+        width="min(600px, calc(100vw - 32px))"
+        destroy-on-close
+        @confirm="applyColumns"
+      >
+        <p>{{ t('components.commonTable.columnHint') }}</p>
+        <t-transfer
+          v-model="draftColumnKeys"
+          class="column-transfer"
+          :data="columnOptions"
+          :title="[t('components.commonTable.hiddenColumns'), t('components.commonTable.visibleColumns')]"
+          target-draggable
+          target-sort="push"
+        />
+        <t-button theme="primary" variant="text" @click="draftColumnKeys = [...defaultColumnKeys]">
+          {{ t('components.commonTable.restoreColumns') }}
+        </t-button>
+      </t-dialog>
       <t-table
         :data="data"
-        :columns="COLUMNS"
+        :columns="visibleColumns"
         :row-key="rowKey"
         :vertical-align="verticalAlign"
         :hover="hover"
@@ -159,7 +184,7 @@ const CONTRACT_TYPE_OPTIONS = [
   { value: CONTRACT_TYPES.SUB, label: t('components.commonTable.contractTypeEnum.sub') },
   { value: CONTRACT_TYPES.SUPPLEMENT, label: t('components.commonTable.contractTypeEnum.supplement') },
 ];
-const COLUMNS: PrimaryTableCol[] = [
+const COLUMNS = [
   {
     title: t('components.commonTable.contractName'),
     fixed: 'left',
@@ -200,7 +225,30 @@ const COLUMNS: PrimaryTableCol[] = [
     colKey: 'op',
     title: t('components.commonTable.operation'),
   },
-];
+] satisfies PrimaryTableCol[];
+
+const optionalColumns = new Map(COLUMNS.filter((column) => !column.fixed).map((column) => [column.colKey, column]));
+const columnOptions = Array.from(optionalColumns, ([value, column]) => ({ value, label: column.title }));
+const defaultColumnKeys = [...optionalColumns.keys()];
+const visibleColumnKeys = ref([...defaultColumnKeys]);
+const draftColumnKeys = ref([...defaultColumnKeys]);
+const columnDialogVisible = ref(false);
+
+const visibleColumns = computed(() => [
+  ...COLUMNS.filter((column) => column.fixed === 'left'),
+  ...visibleColumnKeys.value.flatMap((key) => optionalColumns.get(key) ?? []),
+  ...COLUMNS.filter((column) => column.fixed === 'right'),
+]);
+
+const openColumnDialog = () => {
+  draftColumnKeys.value = [...visibleColumnKeys.value];
+  columnDialogVisible.value = true;
+};
+
+const applyColumns = () => {
+  visibleColumnKeys.value = [...draftColumnKeys.value];
+  columnDialogVisible.value = false;
+};
 
 const searchForm = {
   name: '',
@@ -307,6 +355,34 @@ const headerAffixedTop = computed(
 
   .table-container {
     margin-top: var(--td-comp-margin-xxl);
+  }
+}
+
+.column-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--td-comp-margin-m);
+}
+
+.column-transfer {
+  margin: var(--td-comp-margin-m) 0;
+
+  :deep(.t-transfer__list) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :deep(.t-transfer__list-header) {
+    inset-inline: 0;
+    width: auto;
+  }
+
+  @media (width <= 520px) {
+    margin-inline: calc(-1 * var(--td-comp-margin-l));
+
+    :deep(.t-transfer__list-header > div > span) {
+      display: none;
+    }
   }
 }
 
