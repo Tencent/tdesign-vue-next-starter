@@ -91,10 +91,10 @@
           </t-tag>
         </template>
         <template #contractType="{ row }">
-          <p v-if="row.contractType === CONTRACT_TYPES.MAIN">{{ t('pages.listBase.contractStatusEnum.fail') }}</p>
-          <p v-if="row.contractType === CONTRACT_TYPES.SUB">{{ t('pages.listBase.contractStatusEnum.audit') }}</p>
+          <p v-if="row.contractType === CONTRACT_TYPES.MAIN">{{ t('constants.contract.typeOptions.main') }}</p>
+          <p v-if="row.contractType === CONTRACT_TYPES.SUB">{{ t('constants.contract.typeOptions.sub') }}</p>
           <p v-if="row.contractType === CONTRACT_TYPES.SUPPLEMENT">
-            {{ t('pages.listBase.contractStatusEnum.pending') }}
+            {{ t('constants.contract.typeOptions.supplement') }}
           </p>
         </template>
         <template #paymentType="{ row }">
